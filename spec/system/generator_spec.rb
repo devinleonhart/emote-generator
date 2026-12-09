@@ -118,7 +118,7 @@ RSpec.describe "Generator" do
   end
 
   it "fits a narrow screen, and breaks no policy" do
-    page.driver.resize(360, 700)
+    page.current_window.resize_to(360, 700)
     visit "/"
     page.execute_script(<<~JS)
       window.violations = []
@@ -130,6 +130,6 @@ RSpec.describe "Generator" do
     expect(preview).to be_visible
     expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= 360
     expect(errors).to eq([])
-    expect(page.driver.cookies).to be_empty
+    expect(page.driver.current_page.cookies.to_a).to be_empty
   end
 end
