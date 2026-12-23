@@ -5,13 +5,14 @@ class Emote
   # Parts by kind. Gives nil unless the catalog has all of them.
   def self.find(character:, catalog: Catalog.new, **parts)
     paths = Catalog::KINDS.map { |kind| catalog.path(character, kind, parts.fetch(kind.to_sym)) }
-    new(character:, parts:, paths:) if paths.all?
+    new(character:, parts:, paths:, query: catalog.query) if paths.all?
   end
 
-  def initialize(character:, parts:, paths:)
+  def initialize(character:, parts:, paths:, query: {})
     @character = character.downcase
     @parts = parts.transform_values(&:downcase)
     @paths = paths
+    @query = query
   end
 
   # Rounds after each step, as canvas did, so that emotes look as they always have.
@@ -25,7 +26,7 @@ class Emote
   end
 
   def url
-    Rails.application.routes.url_helpers.emote_url(character:, **parts, **Rails.configuration.x.site)
+    Rails.application.routes.url_helpers.emote_url(character:, **parts, **@query, **Rails.configuration.x.site)
   end
 
   private

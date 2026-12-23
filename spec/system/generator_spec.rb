@@ -71,6 +71,29 @@ RSpec.describe "Generator" do
     expect(query["eyes"]).to eq("xd")
   end
 
+  it "offers a choice of artist only for a character that several have drawn" do
+    draw_character("ada", artist: "b")
+    draw_part("ada_mouth_grin.png", artist: "b")
+    visit "/?character=ben"
+    expect(page).to have_no_text("Artist")
+    choose_character "Ada"
+    expect(page).to have_css("a[aria-current=true]", text: "Nekonny")
+    expect(query).not_to include("artist")
+
+    click_link "Berry"
+    expect(page).to have_css("a[aria-current=true]", text: "Berry")
+    expect(page).to have_field("grin", type: :radio, visible: :all)
+    expect(query).to include("character" => "ada", "artist" => "b")
+  end
+
+  it "shows a character that only another artist has drawn" do
+    draw_character("dot", artist: "b")
+    visit "/?character=dot"
+
+    expect(page).to have_no_text("Artist")
+    expect(query).to include("character" => "dot", "artist" => "b")
+  end
+
   it "has a dropdown of characters, which is closed until it is used" do
     visit "/?character=ada"
     expect(page).to have_no_css("[role=option]")

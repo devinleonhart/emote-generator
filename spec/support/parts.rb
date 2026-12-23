@@ -12,16 +12,22 @@ module Parts
     image
   end
 
-  def draw_part(name, image = picture([0, 0, 0, 0], [10, 10, 100, 100], [name.sum % 256, name.hash % 256, 90, 160]))
-    emotes.mkpath
-    image.pngsave(emotes.join(name).to_s)
+  def rectangle(name)
+    picture([0, 0, 0, 0], [10, 10, 100, 100], [name.sum % 256, name.hash % 256, 90, 160])
   end
 
-  def draw_character(character)
-    NAMES.each { |kind, names| names.each { |name| draw_part("#{character}_#{kind}_#{name}.png") } }
+  def draw_part(name, image = rectangle(name), artist: "n")
+    drawn(artist).mkpath
+    image.pngsave(drawn(artist).join(name).to_s)
+  end
+
+  def draw_character(character, *image, artist: "n")
+    NAMES.each { |kind, names| names.each { |name| draw_part("#{character}_#{kind}_#{name}.png", *image, artist:) } }
   end
 
   def emotes = Rails.configuration.x.assets.join("emotes")
+  # The directory of an artist's parts.
+  def drawn(artist = "n") = emotes.join(artist)
   def cache = emotes.join("cache")
 
   # The color of one pixel of a PNG.
@@ -45,7 +51,7 @@ RSpec.configure do |config|
       cache.mkpath
       FileUtils.mkdir_p(Rails.configuration.x.assets.join("outside"))
       Parts::NAMES.each_key do |kind|
-        FileUtils.cp(emotes.join("ada_#{kind}_normal.png"),
+        FileUtils.cp(drawn.join("ada_#{kind}_normal.png"),
                      Rails.configuration.x.assets.join("outside/secret_#{kind}_normal.png"))
       end
       Rails.cache.clear

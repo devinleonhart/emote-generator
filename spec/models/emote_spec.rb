@@ -43,5 +43,8 @@ RSpec.describe Emote do
   it "knows its address" do
     expect(emote(character: "ADA", eyes: "XD").url)
       .to eq("https://emote.devleo.me/emote?character=ada&eyebrows=normal&eyes=xd&head=normal&mouth=normal")
+    draw_character("ada", artist: "b")
+    expect(emote(catalog: Catalog.new("B")).url)
+      .to eq("https://emote.devleo.me/emote?artist=b&character=ada&eyebrows=normal&eyes=normal&head=normal&mouth=normal")
   end
 end

@@ -1,11 +1,42 @@
-# The parts, read from their directory each time, so that new files appear at once.
+# An artist's parts, read from their directory each time, so that new files appear at once.
 # Names from outside are only compared with it, never made into a path.
 class Catalog
   KINDS = %w[head eyebrows eyes mouth].freeze
   FILE = /\A(?<character>[a-z0-9]+)_(?<kind>#{KINDS.join('|')})_(?<name>[a-z0-9]+)\.png\z/
 
-  def initialize(directory = Rails.configuration.x.assets.join("emotes"))
-    @directory = directory
+  # Each has a directory of this name.
+  ARTISTS = { "n" => "Nekonny", "b" => "Berry" }.freeze
+  # Whose emotes are meant by addresses that name no artist, as all once did.
+  DEFAULT_ARTIST = "n".freeze
+
+  attr_reader :artist
+
+  def self.all
+    ARTISTS.keys.map { |artist| new(artist) }
+  end
+
+  # The catalogs that have a character.
+  def self.with(character)
+    all.select { |catalog| catalog.characters.include?(character) }
+  end
+
+  # An unknown artist has no parts.
+  def initialize(artist = DEFAULT_ARTIST)
+    @artist = artist.downcase
+    @directory = Rails.configuration.x.assets.join("emotes", @artist) if ARTISTS.key?(@artist)
+  end
+
+  def artist_name
+    ARTISTS[artist]
+  end
+
+  def summary
+    { id: artist, name: artist_name, characters: }
+  end
+
+  # What an address needs to name the artist.
+  def query
+    artist == DEFAULT_ARTIST ? {} : { artist: }
   end
 
   def characters
@@ -35,6 +66,8 @@ class Catalog
   end
 
   def matches
+    return [] unless @directory&.directory?
+
     @directory.children.select(&:file?).filter_map { |file| FILE.match(file.basename.to_s) }.sort_by(&:string)
   end
 end

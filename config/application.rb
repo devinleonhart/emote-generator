@@ -21,7 +21,7 @@ module EmoteGenerator
     # Other sites show emotes.
     config.action_dispatch.default_headers["Cross-Origin-Resource-Policy"] = "cross-origin"
 
-    # Holds emotes/, with the parts, and emotes/cache/, with old emotes.
+    # Holds emotes/, with a directory of parts for each artist, and emotes/cache/, with old emotes.
     config.x.assets = Pathname(ENV.fetch("ASSETS_DIR", Rails.root.join("assets").to_s))
     config.x.site = { host: ENV.fetch("APP_HOST", "emote.devleo.me"), protocol: "https" }
   end

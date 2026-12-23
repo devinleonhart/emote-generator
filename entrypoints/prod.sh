@@ -6,8 +6,8 @@ echo "Environment: $RAILS_ENV"
 
 bundle check
 
-if [ ! -d "${ASSETS_DIR:=/app/assets}/emotes" ]; then
-  echo "ASSETS_DIR ($ASSETS_DIR) has no emotes directory"
+if [ ! -d "${ASSETS_DIR:=/app/assets}/emotes/n" ]; then
+  echo "ASSETS_DIR ($ASSETS_DIR) has no emotes/n directory"
   exit 1
 fi
 
