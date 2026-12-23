@@ -13,8 +13,8 @@ KINDS = { "head" => %w[normal tilt], "eyebrows" => %w[normal angry], "eyes" => %
 CHARACTERS = %w[ada ben cy].freeze
 
 # A colored ellipse with a soft edge, inside which a band is half transparent.
-def layer(name, kind)
-  random = Random.new(Zlib.crc32("#{name}/#{kind}"))
+def layer(name, kind, artist = nil)
+  random = Random.new(Zlib.crc32("#{artist}#{name}/#{kind}"))
   color = Array.new(3) { random.rand(256) }
   scale = { "head" => 0.9, "eyebrows" => 0.5, "eyes" => 0.45, "mouth" => 0.4 }.fetch(kind)
   shift = { "head" => 0.0, "eyebrows" => -0.35, "eyes" => -0.1, "mouth" => 0.35 }.fetch(kind)
@@ -32,18 +32,20 @@ def layer(name, kind)
   Vips::Image.new_from_memory(bytes, WIDTH, HEIGHT, 4, :uchar).copy(interpretation: :srgb)
 end
 
-def draw(directory, character)
+def draw(directory, character, artist = nil)
   FileUtils.mkdir_p(directory)
   KINDS.each do |kind, names|
     names.each do |name|
       file = "#{character}_#{kind}_#{name}"
-      layer(file, kind).pngsave(File.join(directory, "#{file}.png"))
+      layer(file, kind, artist).pngsave(File.join(directory, "#{file}.png"))
     end
   end
 end
 
 root = ARGV.fetch(0)
-CHARACTERS.each { |character| draw(File.join(root, "emotes"), character) }
+CHARACTERS.each { |character| draw(File.join(root, "emotes/n"), character) }
+# Another artist, who shares a character and has one more.
+%w[ada dot].each { |character| draw(File.join(root, "emotes/b"), character, "b") }
 draw(File.join(root, "outside"), "secret")
 FileUtils.mkdir_p(File.join(root, "emotes/cache"))
 %w[ada_normal old].each { |name| layer(name, "head").pngsave(File.join(root, "emotes/cache/#{name}.png")) }

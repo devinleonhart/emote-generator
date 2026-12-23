@@ -42,6 +42,24 @@ RSpec.describe "Emote" do
     end
   end
 
+  it "draws with the parts of the artist that is named, or of the first" do
+    before = ask.body
+    draw_character("ada", picture([1, 2, 3, 255], width: 200, height: 191), artist: "b")
+
+    expect(ask.body).to eq(before)
+    expect(ask(artist: "n").body).to eq(before)
+    expect(pixel(ask(artist: "B").body, 199, 190)).to eq([1, 2, 3, 255])
+  end
+
+  it "does not look for an unknown artist's emote elsewhere" do
+    draw_character("dot", artist: "b")
+
+    expect(ask(character: "dot", artist: "b").status).to eq(200)
+    expect(ask(character: "dot").status).to eq(404)
+    ["nobody", "cache", *probes].each { |artist| expect(ask(artist:).status).to eq(404) }
+    ["", ["n"], { a: "n" }].each { |artist| expect(ask(artist:).status).to eq(400) }
+  end
+
   it "opens no file outside the parts" do
     allow(Vips::Image).to receive(:new_from_file).and_call_original
     probes.each do |probe|

@@ -71,6 +71,41 @@ RSpec.describe "Generator" do
     expect(query["eyes"]).to eq("xd")
   end
 
+  it "offers a choice of artist only for a character that several have drawn" do
+    draw_character("ada", artist: "b")
+    draw_part("ada_mouth_grin.png", artist: "b")
+    visit "/?character=ben"
+    expect(page).to have_no_text("Artist")
+    choose_character "Ada"
+    expect(page).to have_css("a[aria-current=true]", text: "Nekonny")
+    expect(query).not_to include("artist")
+
+    click_link "Berry"
+    expect(page).to have_css("a[aria-current=true]", text: "Berry")
+    expect(page).to have_field("grin", type: :radio, visible: :all)
+    expect(query).to include("character" => "ada", "artist" => "b")
+  end
+
+  it "shows each artist's emotes in their own size" do
+    draw_character("ada", picture([1, 2, 3, 255], width: 200, height: 191), artist: "b")
+
+    { "n" => [157, 150], "b" => [200, 191] }.each do |artist, size|
+      visit "/?character=ada&artist=#{artist}"
+      expect(page.evaluate_async_script(<<~JS)).to eq(size)
+        const image = document.querySelector("img[alt='Emote']")
+        image.decode().then(() => arguments[0]([image.width, image.height]), () => arguments[0]("broken"))
+      JS
+    end
+  end
+
+  it "shows a character that only another artist has drawn" do
+    draw_character("dot", artist: "b")
+    visit "/?character=dot"
+
+    expect(page).to have_no_text("Artist")
+    expect(query).to include("character" => "dot", "artist" => "b")
+  end
+
   it "has a dropdown of characters, which is closed until it is used" do
     visit "/?character=ada"
     expect(page).to have_no_css("[role=option]")

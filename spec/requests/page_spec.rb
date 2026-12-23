@@ -11,11 +11,12 @@ RSpec.describe "Page" do
   end
 
   it "copes with an empty catalog and odd parameters" do
-    ["/?character=nobody", "/?character[]=ada", "/?character[a]=b"].each do |path|
+    ["/?character=nobody", "/?character[]=ada", "/?character[a]=b",
+     "/?character=ada&artist=nobody", "/?artist[]=b"].each do |path|
       get path
       expect(response).to have_http_status(:ok)
     end
-    emotes.glob("*.png").each(&:delete)
+    drawn.glob("*.png").each(&:delete)
     get "/"
     expect(response.body).to include("No characters")
   end

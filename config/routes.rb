@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   root to: "generators#show"
 
   scope format: false do
+    get "artist", to: "parts#artists"
     get "character", to: "parts#characters"
     get "part", to: "parts#index"
     get "part/:character", to: "parts#show", constraints: { character: %r{[^/]+} }

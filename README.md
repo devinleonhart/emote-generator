@@ -8,12 +8,15 @@ Composes emotes, pictures of a character, from a head, eyebrows, eyes and a mout
 |---|---|
 | `/` | The page: choose a character and its parts, and see the emote |
 | `/emote?character=&head=&eyebrows=&eyes=&mouth=` | An emote, as PNG |
+| `/artist` | The artists, each with their characters |
 | `/character` | The characters |
 | `/part`, `/part/:character` | The parts' file names |
 | `/emote/cache`, `/:name.png` | Emotes that were once stored |
 | `/mcp` | MCP, for hosts and tokens that are allowed |
 
-Parts are PNG files named `<character>_<part>_<name>.png` in `$ASSETS_DIR/emotes`.
+Several artists may draw the same character. `/emote`, `/character` and `/part` take `artist=<id>`; without it they mean Nekonny (`n`), as addresses did before there were others.
+
+Parts are PNG files named `<character>_<part>_<name>.png` in `$ASSETS_DIR/emotes/<artist id>`. A new artist needs such a directory and a line in `ARTISTS` in `app/models/catalog.rb`.
 
 ## Development
 
@@ -29,14 +32,14 @@ docker compose run --rm -e RAILS_ENV=test web bin/ci     # everything CI checks;
 | Variable | Purpose |
 |---|---|
 | `SECRET_KEY_BASE` | Production secret |
-| `ASSETS_DIR` | Holds `emotes/`, and `emotes/cache/` (default `/app/assets`) |
+| `ASSETS_DIR` | Holds `emotes/<artist id>/`, and `emotes/cache/` (default `/app/assets`) |
 | `DATABASE_PATH` | SQLite file of the MCP tokens |
 | `APP_HOST` | The host production answers to (default `emote.devleo.me`) |
 | `MCP_HOST` | The only host that `/mcp` answers; unset, `/mcp` does not exist |
 
 ## MCP
 
-`POST /mcp` lists the characters and their parts, and gives the address of an emote. Emotes are given by address, never as data.
+`POST /mcp` lists the artists, their characters and the parts, and gives the address of an emote. Emotes are given by address, never as data.
 
 Each machine has its own token, which carries `read` and expires:
 
@@ -62,6 +65,6 @@ Migrations never run at boot.
 
 ## Architecture
 
-- `Catalog` reads the characters and parts from the file names.
+- `Catalog` reads an artist's characters and parts from the file names.
 - `Emote` composes the parts with libvips, rounding as a browser's canvas does.
 - The only database is the SQLite file of the MCP tokens.

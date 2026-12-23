@@ -13,7 +13,7 @@ fi
 # Remove pre-existing puma/passenger server.pid
 rm -f "$APP_PATH"/tmp/pids/server.pid
 
-if [ ! -d "$ASSETS_DIR/emotes" ]; then
+if [ ! -d "$ASSETS_DIR/emotes/n" ]; then
   echo "Drawing made-up parts…"
   bundle exec ruby contract/make_parts.rb "$ASSETS_DIR"
 fi
