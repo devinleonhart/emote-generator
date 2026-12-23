@@ -1,10 +1,13 @@
 # A picture of a character, composed for each request and kept nowhere.
 class Emote
+  # From bottom to top. Catalog::KINDS is only the order in which parts are listed.
+  LAYERS = %w[head eyes eyebrows mouth].freeze
+
   attr_reader :character, :parts
 
   # Parts by kind. Gives nil unless the catalog has all of them.
   def self.find(character:, catalog: Catalog.new, **parts)
-    paths = Catalog::KINDS.map { |kind| catalog.path(character, kind, parts.fetch(kind.to_sym)) }
+    paths = LAYERS.map { |kind| catalog.path(character, kind, parts.fetch(kind.to_sym)) }
     new(character:, parts:, paths:, query: catalog.query) if paths.all?
   end
 

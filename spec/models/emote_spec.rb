@@ -3,12 +3,12 @@ require "rails_helper"
 RSpec.describe Emote do
   def emote(**) = described_class.find(**emote_query(**))
 
-  # Whole layers, over each other.
+  # Whole layers, over each other, from bottom to top.
   def draw_layers(colors)
-    Parts::NAMES.keys.zip(colors) { |kind, color| draw_part("ada_#{kind}_normal.png", picture(color)) }
+    %w[head eyes eyebrows mouth].zip(colors) { |kind, color| draw_part("ada_#{kind}_normal.png", picture(color)) }
   end
 
-  it "lays head, eyebrows, eyes and mouth over each other in this order" do
+  it "lays head, eyes, eyebrows and mouth over each other in this order" do
     clear = [0, 0, 0, 0]
     colors = [[10, 0, 0, 255], [0, 20, 0, 255], [0, 0, 30, 255], [40, 40, 0, 255]]
     4.times do |top|
