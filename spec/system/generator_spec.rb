@@ -86,6 +86,18 @@ RSpec.describe "Generator" do
     expect(query).to include("character" => "ada", "artist" => "b")
   end
 
+  it "shows each artist's emotes in their own size" do
+    draw_character("ada", picture([1, 2, 3, 255], width: 200, height: 191), artist: "b")
+
+    { "n" => [157, 150], "b" => [200, 191] }.each do |artist, size|
+      visit "/?character=ada&artist=#{artist}"
+      expect(page.evaluate_async_script(<<~JS)).to eq(size)
+        const image = document.querySelector("img[alt='Emote']")
+        image.decode().then(() => arguments[0]([image.width, image.height]), () => arguments[0]("broken"))
+      JS
+    end
+  end
+
   it "shows a character that only another artist has drawn" do
     draw_character("dot", artist: "b")
     visit "/?character=dot"
